@@ -24,6 +24,10 @@ const membershipSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+<<<<<<< HEAD
+membershipSchema.index({ user: 1, end_date: -1 });
+=======
 membershipSchema.index({ user: 1, start_date: 1, end_date: 1 });
+>>>>>>> fbfa6343643080e92ce499311133fd963e2000d3
 
 export const Membership = mongoose.model('Membership', membershipSchema);
