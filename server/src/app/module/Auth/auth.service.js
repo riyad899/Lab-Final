@@ -15,7 +15,7 @@ function createMailer() {
     secure: envVars.EMAIL_SENDER_SMTP_PORT === 465,
     auth: {
       user: envVars.EMAIL_SENDER_SMTP_USER,
-      pass: envVars.EMAIL_SENDER_SMTP_PASS,
+      pass: (envVars.EMAIL_SENDER_SMTP_PASS || '').replace(/\s+/g, ''),
     },
   });
 }

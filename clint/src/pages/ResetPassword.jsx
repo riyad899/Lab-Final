@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { apiRequest } from '../api';
+import PasswordInput from '../components/PasswordInput';
 
 export default function ResetPassword() {
   const [searchParams] = useSearchParams();
@@ -56,9 +57,8 @@ export default function ResetPassword() {
 
           <div className="form-group">
             <label htmlFor="reset-password">New Password</label>
-            <input
+            <PasswordInput
               id="reset-password"
-              type="password"
               placeholder="At least 6 characters"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
