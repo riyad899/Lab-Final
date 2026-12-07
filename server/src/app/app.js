@@ -26,7 +26,11 @@ app.get('/api/health', (req, res) => {
   res.json({ success: true, status: 'ok', timestamp: new Date().toISOString() });
 });
 
-app.use('/api', router);
+app.get('/api/v1/health', (req, res) => {
+  res.json({ success: true, status: 'ok', timestamp: new Date().toISOString() });
+});
+
+app.use('/api/v1', router);
 
 app.use(notFound);
 app.use(globalErrorHandler);
