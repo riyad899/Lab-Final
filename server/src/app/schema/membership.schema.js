@@ -1,0 +1,29 @@
+import mongoose from 'mongoose';
+
+const membershipSchema = new mongoose.Schema(
+  {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+    },
+    plan: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Plan',
+      required: true,
+    },
+    start_date: {
+      type: Date,
+      required: true,
+    },
+    end_date: {
+      type: Date,
+      required: true,
+    },
+  },
+  { timestamps: true }
+);
+
+membershipSchema.index({ user: 1, end_date: -1 });
+
+export const Membership = mongoose.model('Membership', membershipSchema);
