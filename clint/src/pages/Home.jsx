@@ -40,17 +40,20 @@ export default function Home() {
               7-day refresh tokens, bcrypt password hashing, and 30-second SMTP password resets.
             </p>
             <div className="hero-actions">
+              <Link to="/classes" className="btn btn-primary">
+                Browse &amp; Book Classes
+              </Link>
               {user ? (
-                <Link to="/dashboard" className="btn btn-primary">
+                <Link to="/dashboard" className="btn btn-outline">
                   Open Dashboard
                 </Link>
               ) : (
                 <>
-                  <Link to="/register" className="btn btn-primary">
-                    Create Account
-                  </Link>
                   <Link to="/login" className="btn btn-outline">
                     Sign In
+                  </Link>
+                  <Link to="/register" className="btn btn-outline">
+                    Create Account
                   </Link>
                 </>
               )}
