@@ -333,118 +333,118 @@ describe('F5 & F6: Gym Class Booking & Cancellation API', () => {
   }
 
   it('F5: rejects unauthenticated requests and invalid IDs', async () => {
-    const unauth = await api('POST', '/api/bookings', null, { classId: futureClass1._id.toString() });
+    const unauth = await api('POST', '/api/v1/bookings', null, { classId: futureClass1._id.toString() });
     assert.equal(unauth.status, 401);
 
-    const badId = await api('POST', '/api/bookings', bobToken, { classId: 'not-an-object-id' });
+    const badId = await api('POST', '/api/v1/bookings', bobToken, { classId: 'not-an-object-id' });
     assert.equal(badId.status, 400);
   });
 
   it('F5: rejects booking when membership does not cover the class date and allows on end_date calendar day', async () => {
-    const expiredRes = await api('POST', '/api/bookings', dianaToken, { classId: futureClass1._id.toString() });
+    const expiredRes = await api('POST', '/api/v1/bookings', dianaToken, { classId: futureClass1._id.toString() });
     assert.equal(expiredRes.status, 403);
     assert.match(expiredRes.json.message, /membership/i);
 
-    const boundaryRes = await api('POST', '/api/bookings', bobToken, { classId: boundaryEndDateClass._id.toString() });
+    const boundaryRes = await api('POST', '/api/v1/bookings', bobToken, { classId: boundaryEndDateClass._id.toString() });
     assert.equal(boundaryRes.status, 201);
     assert.equal(boundaryRes.json.data.status, 'booked');
   });
 
   it('F5: rejects duplicate active booking for the same class', async () => {
-    const first = await api('POST', '/api/bookings', bobToken, { classId: futureClass1._id.toString() });
+    const first = await api('POST', '/api/v1/bookings', bobToken, { classId: futureClass1._id.toString() });
     assert.equal(first.status, 201);
 
-    const dup = await api('POST', `/api/classes/${futureClass1._id}/book`, bobToken);
+    const dup = await api('POST', `/api/v1/classes/${futureClass1._id}/book`, bobToken);
     assert.equal(dup.status, 409);
     assert.match(dup.json.message, /already booked/i);
   });
 
   it('F5: rejects booking when class is full', async () => {
-    const charlieBook = await api('POST', '/api/bookings', charlieToken, { classId: fullCapacityOneClass._id.toString() });
+    const charlieBook = await api('POST', '/api/v1/bookings', charlieToken, { classId: fullCapacityOneClass._id.toString() });
     assert.equal(charlieBook.status, 201);
 
-    const bobBook = await api('POST', '/api/bookings', bobToken, { classId: fullCapacityOneClass._id.toString() });
+    const bobBook = await api('POST', '/api/v1/bookings', bobToken, { classId: fullCapacityOneClass._id.toString() });
     assert.equal(bobBook.status, 409);
     assert.match(bobBook.json.message, /full/i);
   });
 
   it('F5: enforces at most 2 classes per day, allows other days, and frees daily quota on cancel', async () => {
-    const b1 = await api('POST', '/api/bookings', bobToken, { classId: futureClass1._id.toString() });
-    const b2 = await api('POST', '/api/bookings', bobToken, { classId: futureClass2._id.toString() });
+    const b1 = await api('POST', '/api/v1/bookings', bobToken, { classId: futureClass1._id.toString() });
+    const b2 = await api('POST', '/api/v1/bookings', bobToken, { classId: futureClass2._id.toString() });
     assert.equal(b1.status, 201);
     assert.equal(b2.status, 201);
 
     // 3rd booking on same day rejected
-    const b3 = await api('POST', '/api/bookings', bobToken, { classId: futureClass3SameDay._id.toString() });
+    const b3 = await api('POST', '/api/v1/bookings', bobToken, { classId: futureClass3SameDay._id.toString() });
     assert.equal(b3.status, 400);
     assert.match(b3.json.message, /2 classes per day/i);
 
     // Booking on a different day succeeds
-    const otherDay = await api('POST', '/api/bookings', bobToken, { classId: futureClassNextDay._id.toString() });
+    const otherDay = await api('POST', '/api/v1/bookings', bobToken, { classId: futureClassNextDay._id.toString() });
     assert.equal(otherDay.status, 201);
 
     // Cancelling one of the same-day bookings allows booking the 3rd class
-    const cancelRes = await api('PATCH', `/api/bookings/${b1.json.data._id}/cancel`, bobToken);
+    const cancelRes = await api('PATCH', `/api/v1/bookings/${b1.json.data._id}/cancel`, bobToken);
     assert.equal(cancelRes.status, 200);
 
-    const b3Retry = await api('POST', '/api/bookings', bobToken, { classId: futureClass3SameDay._id.toString() });
+    const b3Retry = await api('POST', '/api/v1/bookings', bobToken, { classId: futureClass3SameDay._id.toString() });
     assert.equal(b3Retry.status, 201);
   });
 
   it('F6: rejects cancellation if class starts in 1 hour or less, or belongs to someone else', async () => {
-    const bookSoon = await api('POST', '/api/bookings', bobToken, { classId: startingSoonClass._id.toString() });
+    const bookSoon = await api('POST', '/api/v1/bookings', bobToken, { classId: startingSoonClass._id.toString() });
     assert.equal(bookSoon.status, 201);
     const bookingId = bookSoon.json.data._id;
 
     // Another member cannot cancel Bob's booking
-    const otherUserCancel = await api('PATCH', `/api/bookings/${bookingId}/cancel`, charlieToken);
+    const otherUserCancel = await api('PATCH', `/api/v1/bookings/${bookingId}/cancel`, charlieToken);
     assert.equal(otherUserCancel.status, 403);
 
     // Within 1 hour -> rejected
-    const tooLateCancel = await api('PATCH', `/api/bookings/${bookingId}/cancel`, bobToken);
+    const tooLateCancel = await api('PATCH', `/api/v1/bookings/${bookingId}/cancel`, bobToken);
     assert.equal(tooLateCancel.status, 400);
     assert.match(tooLateCancel.json.message, /1 hour/i);
   });
 
   it('F6: cancels booking when class starts in > 1 hour and frees seat for another member', async () => {
-    const charlieBook = await api('POST', '/api/bookings', charlieToken, { classId: fullCapacityOneClass._id.toString() });
+    const charlieBook = await api('POST', '/api/v1/bookings', charlieToken, { classId: fullCapacityOneClass._id.toString() });
     assert.equal(charlieBook.status, 201);
     const bookingId = charlieBook.json.data._id;
 
     // Verify class shows 0 available seats
-    const classBefore = await api('GET', `/api/classes/${fullCapacityOneClass._id}`);
+    const classBefore = await api('GET', `/api/v1/classes/${fullCapacityOneClass._id}`);
     assert.equal(classBefore.status, 200);
     assert.equal(classBefore.json.data.availableSeats, 0);
 
     // Charlie cancels (> 1 hour before class)
-    const cancelRes = await api('PATCH', `/api/bookings/${bookingId}/cancel`, charlieToken);
+    const cancelRes = await api('PATCH', `/api/v1/bookings/${bookingId}/cancel`, charlieToken);
     assert.equal(cancelRes.status, 200);
     assert.equal(cancelRes.json.data.status, 'cancelled');
 
     // Double cancellation is rejected
-    const secondCancel = await api('PATCH', `/api/bookings/${bookingId}/cancel`, charlieToken);
+    const secondCancel = await api('PATCH', `/api/v1/bookings/${bookingId}/cancel`, charlieToken);
     assert.equal(secondCancel.status, 400);
 
     // Seat is now free again
-    const classAfter = await api('GET', `/api/classes/${fullCapacityOneClass._id}`);
+    const classAfter = await api('GET', `/api/v1/classes/${fullCapacityOneClass._id}`);
     assert.equal(classAfter.json.data.availableSeats, 1);
 
     // Bob can now book the freed seat
-    const bobBook = await api('POST', '/api/bookings', bobToken, { classId: fullCapacityOneClass._id.toString() });
+    const bobBook = await api('POST', '/api/v1/bookings', bobToken, { classId: fullCapacityOneClass._id.toString() });
     assert.equal(bobBook.status, 201);
 
     // List all classes includes computed seat availability
-    const allClasses = await api('GET', '/api/classes');
+    const allClasses = await api('GET', '/api/v1/classes');
     assert.equal(allClasses.status, 200);
     assert.equal(allClasses.json.data.length, classesStore.length);
 
     // DELETE alias also cancels a booking (> 1h)
-    const bobCancel = await api('DELETE', `/api/bookings/${bobBook.json.data._id}`, bobToken);
+    const bobCancel = await api('DELETE', `/api/v1/bookings/${bobBook.json.data._id}`, bobToken);
     assert.equal(bobCancel.status, 200);
     assert.equal(bobCancel.json.data.status, 'cancelled');
 
     // My bookings filter works
-    const charlieCancelled = await api('GET', '/api/bookings/my?status=cancelled', charlieToken);
+    const charlieCancelled = await api('GET', '/api/v1/bookings/my?status=cancelled', charlieToken);
     assert.equal(charlieCancelled.status, 200);
     assert.equal(charlieCancelled.json.data.length, 1);
   });

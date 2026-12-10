@@ -76,6 +76,9 @@ export default function Dashboard() {
               Manage Plans &amp; Classes
             </Link>
           )}
+          <Link to="/classes" className="btn btn-primary btn-sm">
+            Classes &amp; My Bookings
+          </Link>
           <button type="button" onClick={handleRefresh} className="btn btn-outline btn-sm">
             Refresh Token (10m)
           </button>

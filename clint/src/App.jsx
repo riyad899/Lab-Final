@@ -24,6 +24,7 @@ function App() {
               <Route path="/plans" element={<Plans />} />
               <Route path="/classes" element={<Classes />} />
               <Route path="/admin/manage" element={<AdminManage />} />
+              <Route path="/classes" element={<Classes />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />

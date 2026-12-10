@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import AppError from '../../errorHelpers/appError.js';
-import { Class, ClassBooking } from '../../schema/index.js';
+import { ClassBooking, GymClass } from '../../schema/index.js';
 
 const ACTIVE_BOOKING_STATUSES = ['booked', 'confirmed'];
 
@@ -26,15 +26,15 @@ async function attachSeatCounts(classes) {
     { $group: { _id: '$class', bookedCount: { $sum: 1 } } },
   ]);
 
-  const countMap = new Map(counts.map((c) => [c._id.toString(), c.bookedCount ?? c.count ?? 0]));
+  const countMap = new Map(counts.map((c) => [c._id.toString(), c.bookedCount]));
 
   return classes.map((gymClass) => {
     const obj = gymClass.toObject();
-    const bookedCount = countMap.get(gymClass._id.toString()) ?? 0;
+    const bookedCount = countMap.get(gymClass._id.toString()) || 0;
     return {
       ...obj,
-      confirmed_bookings: bookedCount,
       bookedCount,
+      confirmed_bookings: bookedCount,
       availableSeats: Math.max(0, obj.capacity - bookedCount),
     };
   });
@@ -42,17 +42,18 @@ async function attachSeatCounts(classes) {
 
 async function createClass(payload) {
   assertFutureStartTime(payload.start_at);
-  return Class.create(payload);
+  return GymClass.create(payload);
 }
 
 async function getAllClasses() {
   const classes = await Class.find().sort({ start_at: 1 });
+  const classes = await GymClass.find().sort({ start_at: 1 });
   return attachSeatCounts(classes);
 }
 
-async function getClassById(id) {
-  assertValidObjectId(id);
-  const gymClass = await Class.findById(id);
+async function getClassById(classId) {
+  assertValidObjectId(classId);
+  const gymClass = await GymClass.findById(classId);
   if (!gymClass) {
     throw new AppError(404, 'Class not found');
   }
@@ -63,7 +64,7 @@ async function getClassById(id) {
 
 async function updateClass(id, payload) {
   assertValidObjectId(id);
-  const existingClass = await Class.findById(id);
+  const existingClass = await GymClass.findById(id);
   if (!existingClass) {
     throw new AppError(404, 'Class not found');
   }
@@ -73,20 +74,21 @@ async function updateClass(id, payload) {
   }
 
   if (payload.capacity !== undefined) {
-    const confirmedBookings = await ClassBooking.countDocuments({
+    const activeBookings = await ClassBooking.countDocuments({
       class: id,
       status: { $in: ACTIVE_BOOKING_STATUSES },
+      status: { $in: ['booked', 'confirmed'] },
     });
 
-    if (payload.capacity < confirmedBookings) {
+    if (payload.capacity < activeBookings) {
       throw new AppError(
         400,
-        `Class capacity cannot be reduced below the number of confirmed bookings (${confirmedBookings})`
+        `Class capacity cannot be reduced below the number of confirmed bookings (${activeBookings})`
       );
     }
   }
 
-  return Class.findByIdAndUpdate(id, payload, {
+  return GymClass.findByIdAndUpdate(id, payload, {
     new: true,
     runValidators: true,
   });
@@ -94,7 +96,7 @@ async function updateClass(id, payload) {
 
 async function deleteClass(id) {
   assertValidObjectId(id);
-  const gymClass = await Class.findByIdAndDelete(id);
+  const gymClass = await GymClass.findByIdAndDelete(id);
   if (!gymClass) {
     throw new AppError(404, 'Class not found');
   }

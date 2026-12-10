@@ -10,7 +10,9 @@ const router = Router();
 
 router.get('/', ClassController.getAllClasses);
 router.get('/:id', ClassController.getClassById);
+router.get('/:classId', validateReq(bookClassParamSchema), ClassController.getClassById);
 router.post('/', checkAuth('admin'), validateReq(createClassSchema), ClassController.createClass);
+router.post('/:classId/book', checkAuth('user', 'admin'), validateReq(bookClassParamSchema), BookingController.bookClass);
 router.patch('/:id', checkAuth('admin'), validateReq(updateClassSchema), ClassController.updateClass);
 router.delete('/:id', checkAuth('admin'), ClassController.deleteClass);
 router.post('/:classId/book', checkAuth('user', 'admin'), validateReq(bookClassParamSchema), BookingController.bookClass);

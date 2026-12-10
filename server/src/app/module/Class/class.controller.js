@@ -22,6 +22,7 @@ const getAllClasses = catchAsync(async (req, res) => {
 
 const getClassById = catchAsync(async (req, res) => {
   const gymClass = await ClassService.getClassById(req.params.id || req.params.classId);
+  const gymClass = await ClassService.getClassById(req.params.classId || req.params.id);
   sendResponse(res, {
     statusCode: 200,
     message: 'Class retrieved successfully',
