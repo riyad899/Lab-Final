@@ -64,8 +64,19 @@ export default function Dashboard() {
           <span className={`role-badge ${user.role === 'admin' ? 'admin' : ''}`}>{user.role}</span>
         </div>
 
-        <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.25rem' }}>
-          <button type="button" onClick={handleRefresh} className="btn btn-primary btn-sm">
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1.25rem' }}>
+          <Link to="/plans" className="btn btn-primary btn-sm">
+            Membership Plans
+          </Link>
+          <Link to="/classes" className="btn btn-outline btn-sm">
+            Fitness Classes
+          </Link>
+          {user.role === 'admin' && (
+            <Link to="/admin/manage" className="btn btn-outline btn-sm">
+              Manage Plans &amp; Classes
+            </Link>
+          )}
+          <button type="button" onClick={handleRefresh} className="btn btn-outline btn-sm">
             Refresh Token (10m)
           </button>
           <button type="button" onClick={handleLogout} className="btn btn-outline btn-sm">
