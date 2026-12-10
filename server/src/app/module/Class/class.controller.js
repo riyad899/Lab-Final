@@ -2,7 +2,6 @@ import { catchAsync } from '../../shared/catchAsync.js';
 import { sendResponse } from '../../shared/sendResponse.js';
 import { ClassService } from './class.service.js';
 
-<<<<<<< HEAD
 const createClass = catchAsync(async (req, res) => {
   const gymClass = await ClassService.createClass(req.body);
   sendResponse(res, {
@@ -12,8 +11,6 @@ const createClass = catchAsync(async (req, res) => {
   });
 });
 
-=======
->>>>>>> fbfa6343643080e92ce499311133fd963e2000d3
 const getAllClasses = catchAsync(async (req, res) => {
   const classes = await ClassService.getAllClasses();
   sendResponse(res, {
@@ -24,11 +21,7 @@ const getAllClasses = catchAsync(async (req, res) => {
 });
 
 const getClassById = catchAsync(async (req, res) => {
-<<<<<<< HEAD
-  const gymClass = await ClassService.getClassById(req.params.id);
-=======
-  const gymClass = await ClassService.getClassById(req.params.classId);
->>>>>>> fbfa6343643080e92ce499311133fd963e2000d3
+  const gymClass = await ClassService.getClassById(req.params.classId || req.params.id);
   sendResponse(res, {
     statusCode: 200,
     message: 'Class retrieved successfully',
@@ -36,7 +29,6 @@ const getClassById = catchAsync(async (req, res) => {
   });
 });
 
-<<<<<<< HEAD
 const updateClass = catchAsync(async (req, res) => {
   const gymClass = await ClassService.updateClass(req.params.id, req.body);
   sendResponse(res, {
@@ -61,9 +53,4 @@ export const ClassController = {
   getClassById,
   updateClass,
   deleteClass,
-=======
-export const ClassController = {
-  getAllClasses,
-  getClassById,
->>>>>>> fbfa6343643080e92ce499311133fd963e2000d3
 };
