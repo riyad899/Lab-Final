@@ -8,9 +8,18 @@ import router from './routes/index.js';
 
 const app = express();
 
+const allowedOrigins = new Set(
+  [envVars.CLIENT_URL, 'http://localhost:5173', 'http://127.0.0.1:5173'].filter(Boolean)
+);
+
 app.use(
   cors({
-    origin: envVars.CLIENT_URL,
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.has(origin) || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error('Not allowed by CORS'));
+    },
     credentials: true,
   })
 );
@@ -31,6 +40,7 @@ app.get('/api/v1/health', (req, res) => {
 });
 
 app.use('/api/v1', router);
+app.use('/api', router);
 
 app.use(notFound);
 app.use(globalErrorHandler);

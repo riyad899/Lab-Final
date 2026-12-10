@@ -162,7 +162,7 @@ describe('F3: Class validation, schema, and confirmed bookings capacity rule', (
     }));
     mock.method(ClassBooking, 'countDocuments', async (filter) => {
       assert.equal(filter.class, classId);
-      assert.equal(filter.status, 'confirmed');
+      assert.deepEqual(filter.status, { $in: ['booked', 'confirmed'] });
       return 3;
     });
     const updateMock = mock.method(Class, 'findByIdAndUpdate', async (id, payload) => ({

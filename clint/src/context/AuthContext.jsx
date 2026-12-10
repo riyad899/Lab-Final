@@ -19,24 +19,31 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     if (!accessToken) {
-      setUser(null);
-      setAuthLoading(false);
       return;
     }
 
-    setAuthLoading(true);
+    let active = true;
     apiRequest('/users/me', { token: accessToken })
-      .then((res) => setUser(res.data))
-      .catch(() => {
-        setUser(null);
+      .then((res) => {
+        if (active) setUser(res.data);
       })
-      .finally(() => setAuthLoading(false));
+      .catch(() => {
+        if (active) setUser(null);
+      })
+      .finally(() => {
+        if (active) setAuthLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, [accessToken]);
 
   async function login(credentials) {
     const res = await apiRequest('/auth/login', { method: 'POST', body: credentials });
     saveToken(res.data.accessToken);
     setUser(res.data.user);
+    setAuthLoading(false);
     return res;
   }
 
@@ -44,6 +51,7 @@ export function AuthProvider({ children }) {
     const res = await apiRequest('/auth/register', { method: 'POST', body: payload });
     saveToken(res.data.accessToken);
     setUser(res.data.user);
+    setAuthLoading(false);
     return res;
   }
 
@@ -57,6 +65,7 @@ export function AuthProvider({ children }) {
     await apiRequest('/auth/logout', { method: 'POST' });
     saveToken('');
     setUser(null);
+    setAuthLoading(false);
   }
 
   return (
@@ -76,6 +85,7 @@ export function AuthProvider({ children }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) {

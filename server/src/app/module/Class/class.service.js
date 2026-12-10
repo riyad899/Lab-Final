@@ -2,6 +2,8 @@ import mongoose from 'mongoose';
 import AppError from '../../errorHelpers/appError.js';
 import { ClassBooking, GymClass } from '../../schema/index.js';
 
+const ACTIVE_BOOKING_STATUSES = ['booked', 'confirmed'];
+
 function assertValidObjectId(id, label = 'class ID') {
   if (!mongoose.isValidObjectId(id)) {
     throw new AppError(400, `Invalid ${label}`);
@@ -44,6 +46,7 @@ async function createClass(payload) {
 }
 
 async function getAllClasses() {
+  const classes = await Class.find().sort({ start_at: 1 });
   const classes = await GymClass.find().sort({ start_at: 1 });
   return attachSeatCounts(classes);
 }
@@ -54,6 +57,7 @@ async function getClassById(classId) {
   if (!gymClass) {
     throw new AppError(404, 'Class not found');
   }
+
   const [withSeats] = await attachSeatCounts([gymClass]);
   return withSeats;
 }
@@ -72,6 +76,7 @@ async function updateClass(id, payload) {
   if (payload.capacity !== undefined) {
     const activeBookings = await ClassBooking.countDocuments({
       class: id,
+      status: { $in: ACTIVE_BOOKING_STATUSES },
       status: { $in: ['booked', 'confirmed'] },
     });
 

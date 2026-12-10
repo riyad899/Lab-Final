@@ -21,6 +21,7 @@ const getAllClasses = catchAsync(async (req, res) => {
 });
 
 const getClassById = catchAsync(async (req, res) => {
+  const gymClass = await ClassService.getClassById(req.params.id || req.params.classId);
   const gymClass = await ClassService.getClassById(req.params.classId || req.params.id);
   sendResponse(res, {
     statusCode: 200,
@@ -30,7 +31,7 @@ const getClassById = catchAsync(async (req, res) => {
 });
 
 const updateClass = catchAsync(async (req, res) => {
-  const gymClass = await ClassService.updateClass(req.params.id, req.body);
+  const gymClass = await ClassService.updateClass(req.params.id || req.params.classId, req.body);
   sendResponse(res, {
     statusCode: 200,
     message: 'Class updated successfully',
@@ -39,7 +40,7 @@ const updateClass = catchAsync(async (req, res) => {
 });
 
 const deleteClass = catchAsync(async (req, res) => {
-  const gymClass = await ClassService.deleteClass(req.params.id);
+  const gymClass = await ClassService.deleteClass(req.params.id || req.params.classId);
   sendResponse(res, {
     statusCode: 200,
     message: 'Class deleted successfully',

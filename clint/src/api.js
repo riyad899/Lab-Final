@@ -1,4 +1,4 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api/v1';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
 export async function apiRequest(path, { method = 'GET', body, token } = {}) {
   const headers = {
@@ -17,7 +17,10 @@ export async function apiRequest(path, { method = 'GET', body, token } = {}) {
 
   const data = await res.json();
   if (!res.ok) {
-    throw new Error(data.message || 'Request failed');
+    const details = Array.isArray(data.errorSources) && data.errorSources.length > 0
+      ? data.errorSources.map((item) => item.message).join(', ')
+      : '';
+    throw new Error(details || data.message || 'Request failed');
   }
   return data;
 }

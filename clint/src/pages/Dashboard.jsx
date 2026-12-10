@@ -65,6 +65,17 @@ export default function Dashboard() {
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1.25rem' }}>
+          <Link to="/plans" className="btn btn-primary btn-sm">
+            Membership Plans
+          </Link>
+          <Link to="/classes" className="btn btn-outline btn-sm">
+            Fitness Classes
+          </Link>
+          {user.role === 'admin' && (
+            <Link to="/admin/manage" className="btn btn-outline btn-sm">
+              Manage Plans &amp; Classes
+            </Link>
+          )}
           <Link to="/classes" className="btn btn-primary btn-sm">
             Classes &amp; My Bookings
           </Link>
